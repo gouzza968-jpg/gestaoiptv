@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title-tab">Painel VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1; --primary-hover: #4f46e5;
+            --secondary: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --bg: #0f172a; --card-bg: #1e293b; --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f1f5f9; --text-dim: #94a3b8;
+            --gray-btn: #334155;
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { background: var(--bg); color: var(--text-main); margin: 0; min-height: 100vh; padding-bottom: 110px; overflow-x: hidden; }
+
+        /* Estilo da Tela de Login */
+        #auth-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-card { background: var(--card-bg); width: 100%; max-width: 400px; padding: 30px; border-radius: 28px; border: 1px solid var(--card-border); text-align: center; }
+
+        /* Header Modernizado */
+        header { padding: 25px 20px; text-align: center; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--card-border); }
+        header h1 { margin: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Navegação Estilo Mobile App */
+        nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 500px; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 12px 10px; border-radius: 24px; border: 1px solid var(--card-border); box-shadow: 0 20px 50px rgba(0,0,0,0.5); z-index: 100; }
+        nav button { background: none; border: none; color: var(--text-dim); font-size: 1.1rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; min-width: 60px; }
+        nav button.active { color: var(--primary); }
+        nav button span { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        nav button.active::after { content: ''; position: absolute; top: -12px; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
+
+        .container { padding: 20px; max-width: 600px; margin: auto; display: none; animation: slideUp 0.4s ease; }
+        .container.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Grid de Stats Profissional */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 18px 15px; border-radius: 20px; border: 1px solid var(--card-border); position: relative; overflow: hidden; }
+        .stat-card h4 { margin: 0; font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .stat-card p { margin: 8px 0 0; font-size: 1.3rem; font-weight: 700; }
+        .stat-card i { position: absolute; right: -10px; bottom: -10px; font-size: 3rem; opacity: 0.05; }
+
+        /* Estilo dos Cards de Usuário */
+        .section-title { font-size: 0.85rem; color: var(--text-dim); text-transform: uppercase; margin: 25px 0 15px; letter-spacing: 1.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .card { background: var(--card-bg); padding: 16px; border-radius: 20px; margin-bottom: 14px; border: 1px solid var(--card-border); cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: center; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .srv-tag { font-size: 0.6rem; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text-dim); font-weight: 700; }
+        
+        .status-pill { font-size: 0.7rem; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
+        .vencido-pill { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .vencendo-pill { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .ok-pill { background: rgba(16, 185, 129, 0.15); color: var(--secondary); }
+
+        /* Botões */
+        .btn-main { width: 100%; padding: 16px; border-radius: 16px; border: none; background: var(--primary); color: white; font-weight: 700; cursor: pointer; font-size: 0.95rem; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3); }
+        .btn-main:active { transform: scale(0.98); }
+        
+        .btn-action { padding: 12px; border-radius: 12px; border: none; font-size: 0.8rem; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+        
+        /* Modal Popup */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--card-bg); width: 100%; max-width: 450px; padding: 30px; border-radius: 28px; border: 1px solid var(--card-border); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+
+        input, select { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--card-border); background: rgba(15, 23, 42, 0.6); color: white; margin-bottom: 12px; font-size: 0.9rem; outline: none; }
+        input:focus { border-color: var(--primary); }
+
+        .nav-badge { position: absolute; top: -2px; right: 0px; background: var(--danger); color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; border: 2px solid var(--bg); font-weight: bold; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--card-border); }
+        .finance-up { color: var(--secondary); font-weight: 700; }
+        .finance-down { color: var(--danger); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div id="auth-screen">
+    <div class="auth-card">
+        <h2 style="margin-bottom: 20px;">Acesso Restrito</h2>
+        <input type="email" id="login-email" placeholder="E-mail">
+        <input type="password" id="login-pass" placeholder="Senha">
+        <button class="btn-main" onclick="fazerLogin()">Entrar</button>
+        <button class="btn-main" onclick="fazerCadastro()" style="background: var(--gray-btn); margin-top: 10px;">Criar Conta Privada</button>
+        <p id="auth-msg" style="color: var(--danger); font-size: 0.8rem; margin-top: 15px;"></p>
+    </div>
+</div>
+
+<header><h1 id="display-site-name">Painel VIP</h1></header>
+
+<div id="modal-edit" class="modal-overlay">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+            <h3 id="modal-title" style="margin:0">Editar Usuário</h3>
+            <button onclick="fecharModal()" style="background:none; border:none; color:var(--text-dim); font-size:1.2rem"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input type="hidden" id="edit-id-pop">
+        <input type="text" id="edit-cliente-pop" placeholder="Nome do Cliente">
+        <input type="tel" id="edit-whatsapp-pop" placeholder="WhatsApp">
+        <div style="display:flex; gap:10px">
+            <input type="text" id="edit-usuario-pop" placeholder="User">
+            <input type="text" id="edit-senha-pop" placeholder="Senha">
+        </div>
+        <div style="display:flex; gap:10px">
+            <select id="edit-servidor-pop" style="flex:2"><option value="Unitv">Unitv</option><option value="IPTV">IPTV</option></select>
+            <input type="number" id="edit-venda-pop" placeholder="Valor R$" style="flex:1">
+        </div>
+        <input type="date" id="edit-vencimento-pop">
+        <button class="btn-main" onclick="confirmarEdicao()">Salvar Alterações</button>
+    </div>
+</div>
+
+<div id="dashboard" class="container active">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h4><i class="fa-solid fa-wallet" style="margin-right:5px"></i> Saldo</h4>
+            <p id="saldo-total" style="color:var(--secondary)">R$ 0,00</p>
+            <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="stat-card">
+            <h4><i class="fa-solid fa-chart-line" style="margin-right:5px"></i> Lucro Est.</h4>
+            <p id="lucro-estimado" style="color:var(--warning)">R$ 0,00</p>
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="stat-card" onclick="editarCreditosRapido('Unitv')">
+            <h4>UniTV</h4>
+            <p id="cred-unitv-view">0</p>
+            <i class="fa-solid fa-tv"></i>
+        </div>
+        <div class="stat-card" onclick="editarCreditosRapido('IPTV')">
+            <h4>IPTV</h4>
+            <p id="cred-iptv-view">0</p>
+            <i class="fa-solid fa-display"></i>
+        </div>
+    </div>
+    
+    <div class="section-title"><i class="fa-solid fa-bell"></i> Vencimentos Próximos</div>
+    <div id="alertas"></div>
+</div>
+
+<div id="usuarios" class="container">
+    <button class="btn-main" onclick="abrirNovoCadastro()"><i class="fa-solid fa-user-plus" style="margin-right:8px"></i> Novo Cliente</button>
+    
+    <div id="form-novo" style="display:none; margin-top:20px" class="card">
+        <h3 style="margin-top:0">Cadastrar Cliente</h3>
+        <input type="text" id="new-cliente" placeholder="Nome Completo">
+        <input type="tel" id="new-whatsapp" placeholder="WhatsApp (ex: 55119...)">
+        <div style="display:flex; gap:10px">
+            <input type="text" id="new-usuario" placeholder="Utilizador">
+            <input type="text" id="new-senha" placeholder="Senha">
+        </div>
+        <div style="display:flex; gap:10px">
+            <select id="new-servidor" style="flex:2"><option value="Unitv">Unitv</option><option value="IPTV">IPTV</option></select>
+            <input type="number" id="new-venda" placeholder="Venda R$" style="flex:1">
+        </div>
+        <input type="date" id="new-vencimento">
+        <button class="btn-main" onclick="salvarNovo()">Salvar Cliente</button>
+    </div>
+
+    <div class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Meus Clientes</div>
+    <input type="text" id="search-input" placeholder="Pesquisar por nome..." oninput="renderListaCompleta()" style="margin-bottom:20px">
+    <div id="lista-total"></div>
+</div>
+
+<div id="financeiro" class="container">
+    <div class="card" style="border-bottom: 2px solid var(--primary);">
+        <h4 style="margin:0; color:var(--text-dim)">Saldo em Caixa</h4>
+        <p id="saldo-fin-view" style="font-size:1.8rem; font-weight:800; margin:10px 0; color:var(--secondary)">R$ 0,00</p>
+        <input type="number" id="edit-saldo-input" placeholder="Ajustar para R$">
+        <button class="btn-main" style="background:var(--gray-btn); font-size:0.8rem; padding:10px" onclick="ajustarSaldo()">Redefinir Saldo</button>
+    </div>
+
+    <div class="section-title">Novo Lançamento</div>
+    <div class="card">
+        <input type="text" id="trans-desc" placeholder="Descrição da transação">
+        <input type="number" id="trans-valor" placeholder="Valor R$">
+        <div style="display:flex; gap:10px">
+            <button class="btn-action" style="background:var(--secondary)" onclick="registrarTransacao('ENTRADA')"><i class="fa-solid fa-arrow-trend-up"></i> Entrada</button>
+            <button class="btn-action" style="background:var(--danger)" onclick="registrarTransacao('SAIDA')"><i class="fa-solid fa-arrow-trend-down"></i> Saída</button>
+        </div>
+    </div>
+
+    <div class="section-title">Histórico de Caixa</div>
+    <div id="historico-financeiro" class="card" style="padding:5px"></div>
+    <button onclick="limparHistorico()" style="background:none; border:none; color:var(--danger); font-size:0.7rem; width:100%; margin-top:10px; cursor:pointer">APAGAR TODO HISTÓRICO</button>
+</div>
+
+<div id="configuracoes" class="container">
+    <div class="section-title">Personalização</div>
+    <div class="card">
+        <label style="font-size:0.7rem; color:var(--text-dim)">NOME DO SITE</label>
+        <input type="text" id="cfg-site-name">
+        <label style="font-size:0.7rem; color:var(--text-dim)">CHAVE PIX</label>
+        <input type="text" id="cfg-pix">
+        <button class="btn-main" onclick="salvarConfigBase()">Salvar Alterações</button>
+    </div>
+
+    <div class="section-title">Valores Padrão</div>
+    <div class="card">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+            <div>
+                <label style="font-size:0.6rem; color:var(--text-dim)">CUSTO CRÉDITO</label>
+                <input type="number" id="cfg-custo">
+            </div>
+            <div>
+                <label style="font-size:0.6rem; color:var(--text-dim)">VENDA PADRÃO</label>
+                <input type="number" id="cfg-venda-default">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Segurança</div>
+    <button class="btn-main" style="background: var(--danger); margin-bottom: 20px;" onclick="fazerLogout()">Sair da Conta</button>
+    
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+        <button class="btn-action" style="background:var(--gray-btn)" onclick="exportarBackupSistema()"><i class="fa-solid fa-download"></i> Backup</button>
+        <button class="btn-action" style="background:var(--gray-btn)" onclick="document.getElementById('import-file').click()"><i class="fa-solid fa-upload"></i> Restaurar</button>
+    </div>
+    <input type="file" id="import-file" style="display:none" accept=".json" onchange="importarBackupSistema(event)">
+</div>
+
+<nav>
+    <button onclick="showTab('dashboard')" id="nav-dash" class="active"><i class="fa-solid fa-house-chimney"></i><span>Início</span><span id="badge-count" class="nav-badge">0</span></button>
+    <button onclick="showTab('usuarios')" id="nav-user"><i class="fa-solid fa-users-gear"></i><span>Clientes</span></button>
+    <button onclick="showTab('financeiro')" id="nav-fin"><i class="fa-solid fa-vault"></i><span>Caixa</span></button>
+    <button onclick="showTab('configuracoes')" id="nav-con"><i class="fa-solid fa-sliders"></i><span>Ajustes</span></button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+    // CREDENCIAIS FIREBASE
+    const firebaseConfig = {
+        apiKey: "AIzaSyAeSi28GXIp9mu40qM2E7v2Cll8T-84__E",
+        authDomain: "gestao-8cb62.firebaseapp.com",
+        projectId: "gestao-8cb62",
+        storageBucket: "gestao-8cb62.firebasestorage.app",
+        messagingSenderId: "514364848696",
+        appId: "1:514364848696:web:ecd20e34eeb9b7802984cd"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+    let db = [];
+    let fin = { saldo: 0, credUnitv: 0, credIptv: 0, preCusto: 10, preVendaDefault: 35, historico: [] };
+    let configs = { siteName: "Painel VIP", pix: "13561523927" };
+    let currentUser = null;
+
+    // SISTEMA DE LOGIN PRIVADO
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            currentUser = user;
+            document.getElementById('auth-screen').style.display = 'none';
+            // Conecta à pasta privada do usuário
+            database.ref('users/' + user.uid).on('value', snapshot => {
+                const data = snapshot.val();
+                if (data) {
+                    db = data.gestao || [];
+                    fin = data.financeiro || fin;
+                    configs = data.configs || configs;
+                    atualizarTudo();
+                }
+            });
+        } else {
+            currentUser = null;
+            document.getElementById('auth-screen').style.display = 'flex';
+        }
+    });
+
+    async function fazerLogin() {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-pass').value;
+        try { await auth.signInWithEmailAndPassword(email, pass); }
+        catch (e) { document.getElementById('auth-msg').innerText = "Erro: " + e.message; }
+    }
+
+    async function fazerCadastro() {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-pass').value;
+        try { await auth.createUserWithEmailAndPassword(email, pass); }
+        catch (e) { document.getElementById('auth-msg').innerText = "Erro: " + e.message; }
+    }
+
+    function fazerLogout() { auth.signOut(); }
+
+    // FUNÇÕES ORIGINAIS DO SITE (MANTIDAS 100%)
+    function showTab(tabId) {
+        document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.getElementById('nav-' + tabId.substring(0,3)).classList.add('active');
+        atualizarTudo();
+    }
+
+    function atualizarTudo() {
+        renderDashboard(); renderListaCompleta(); renderFinanceiro(); renderConfigs(); calcStats();
+    }
+
+    function calcStats() {
+        const emAlerta = db.filter(u => calcDias(u.vencimento) <= 20).length;
+        document.getElementById('badge-count').innerText = emAlerta;
+        document.getElementById('badge-count').style.display = emAlerta > 0 ? 'block' : 'none';
+        document.getElementById('saldo-total').innerText = `R$ ${fin.saldo.toFixed(2)}`;
+        document.getElementById('saldo-fin-view').innerText = `R$ ${fin.saldo.toFixed(2)}`;
+        document.getElementById('cred-unitv-view').innerText = fin.credUnitv;
+        document.getElementById('cred-iptv-view').innerText = fin.credIptv;
+        let lucro = 0;
+        db.filter(u => calcDias(u.vencimento) > 0).forEach(u => lucro += ((u.valorVenda || fin.preVendaDefault) - fin.preCusto));
+        document.getElementById('lucro-estimado').innerText = `R$ ${lucro.toFixed(2)}`;
+    }
+
+    function calcDias(data) {
+        const diff = new Date(data) - new Date().setHours(0,0,0,0);
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function criarCardUsuario(u, noDashboard) {
+        const dias = calcDias(u.vencimento);
+        let pillClass = 'ok-pill';
+        let statusTexto = `Vence em ${dias} dias`;
+        if(dias <= 0) { pillClass = 'vencido-pill'; statusTexto = `Vencido há ${Math.abs(dias)}d`; }
+        else if(dias <= 7) { pillClass = 'vencendo-pill'; }
+        const srvIcon = u.servidor === 'Unitv' ? 'fa-solid fa-tv' : 'fa-solid fa-display';
+
+        return `
+            <div class="card" onclick="expandir(this)">
+                <div class="card-header">
+                    <div class="user-info">
+                        <div style="background:rgba(255,255,255,0.05); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center">
+                            <i class="${srvIcon}" style="color:var(--primary)"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.95rem">${u.cliente}</div>
+                            <div class="srv-tag">${u.servidor}</div>
+                        </div>
+                    </div>
+                    <div class="status-pill ${pillClass}">${statusTexto}</div>
+                </div>
+                <div class="detalhes" style="display:none; margin-top:18px; border-top:1px solid var(--card-border); padding-top:15px">
+                    <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:12px; font-size:0.8rem; margin-bottom:15px; color:var(--text-dim)">
+                        <i class="fa-solid fa-key" style="margin-right:5px"></i> ${u.usuario} / ${u.senha} <br>
+                        <i class="fa-solid fa-dollar-sign" style="margin-right:7px"></i> Mensalidade: R$ ${u.valorVenda || fin.preVendaDefault}
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap">
+                        <button class="btn-action" style="background:var(--secondary)" onclick="event.stopPropagation(); renovar(${u.id})"><i class="fa-solid fa-rotate"></i> +30d</button>
+                        ${noDashboard ? `<button class="btn-action" style="background:#25d366" onclick="event.stopPropagation(); mandarZap('${u.whatsapp}', '${u.cliente}', ${dias}, ${u.valorVenda || fin.preVendaDefault})"><i class="fa-brands fa-whatsapp"></i> Zap</button>` : ''}
+                        <button class="btn-action" style="background:var(--gray-btn)" onclick="event.stopPropagation(); copiarDados('${u.usuario}', '${u.senha}')"><i class="fa-solid fa-copy"></i></button>
+                        <button class="btn-action" style="background:var(--gray-btn)" onclick="event.stopPropagation(); abrirModalEdicao(${u.id})"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button class="btn-action" style="background:var(--danger)" onclick="event.stopPropagation(); deletar(${u.id})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function renderDashboard() {
+        const al = document.getElementById('alertas'); al.innerHTML = '';
+        const criticos = db.filter(u => calcDias(u.vencimento) <= 20).sort((a,b) => new Date(a.vencimento) - new Date(b.vencimento));
+        if(criticos.length === 0) al.innerHTML = '<div style="text-align:center; padding:40px 20px; color:var(--text-dim)"><i class="fa-solid fa-circle-check" style="font-size:2rem; margin-bottom:10px; color:var(--secondary); opacity:0.5"></i><br>Nenhum vencimento próximo.</div>';
+        criticos.forEach(u => al.innerHTML += criarCardUsuario(u, true));
+    }
+
+    function renderListaCompleta() {
+        const s = document.getElementById('search-input').value.toLowerCase();
+        document.getElementById('lista-total').innerHTML = db.filter(u => u.cliente.toLowerCase().includes(s)).sort((a,b) => a.cliente.localeCompare(b.cliente)).map(u => criarCardUsuario(u, false)).join('');
+    }
+
+    function abrirModalEdicao(id) {
+        const u = db.find(x => x.id === id);
+        if(!u) return;
+        document.getElementById('edit-id-pop').value = u.id;
+        document.getElementById('edit-cliente-pop').value = u.cliente;
+        document.getElementById('edit-whatsapp-pop').value = u.whatsapp || '';
+        document.getElementById('edit-usuario-pop').value = u.usuario || '';
+        document.getElementById('edit-senha-pop').value = u.senha || '';
+        document.getElementById('edit-servidor-pop').value = u.servidor;
+        document.getElementById('edit-venda-pop').value = u.valorVenda || fin.preVendaDefault;
+        document.getElementById('edit-vencimento-pop').value = u.vencimento;
+        document.getElementById('modal-edit').style.display = 'flex';
+    }
+
+    function confirmarEdicao() {
+        const id = parseInt(document.getElementById('edit-id-pop').value);
+        const idx = db.findIndex(u => u.id === id);
+        if(idx === -1) return;
+        db[idx] = { id, cliente: document.getElementById('edit-cliente-pop').value, whatsapp: document.getElementById('edit-whatsapp-pop').value, usuario: document.getElementById('edit-usuario-pop').value, senha: document.getElementById('edit-senha-pop').value, servidor: document.getElementById('edit-servidor-pop').value, valorVenda: parseFloat(document.getElementById('edit-venda-pop').value), vencimento: document.getElementById('edit-vencimento-pop').value };
+        salvarNuvem(); fecharModal();
+    }
+
+    function fecharModal() { document.getElementById('modal-edit').style.display = 'none'; }
+
+    function renovar(id) {
+        const u = db.find(x => x.id === id);
+        const valor = u.valorVenda || fin.preVendaDefault;
+        if(u.servidor === 'Unitv' && fin.credUnitv <= 0) return alert("Sem créditos UniTV!");
+        if(u.servidor === 'IPTV' && fin.credIptv <= 0) return alert("Sem créditos IPTV!");
+        if(confirm(`Renovar ${u.cliente} por R$ ${valor}?`)) {
+            if(u.servidor === 'Unitv') fin.credUnitv--; else fin.credIptv--;
+            fin.saldo += valor;
+            fin.historico.unshift({ tipo: 'ENTRADA', desc: `Renovação: ${u.cliente}`, valor, data: new Date().toLocaleString('pt-BR') });
+            let dV = new Date(u.vencimento); let h = new Date(); h.setHours(0,0,0,0);
+            let b = dV < h ? h : dV; b.setDate(b.getDate() + 30);
+            u.vencimento = b.toISOString().split('T')[0];
+            salvarNuvem();
+        }
+    }
+
+    function salvarNovo() {
+        const d = { id: Date.now(), cliente: document.getElementById('new-cliente').value, whatsapp: document.getElementById('new-whatsapp').value, usuario: document.getElementById('new-usuario').value, senha: document.getElementById('new-senha').value, servidor: document.getElementById('new-servidor').value, vencimento: document.getElementById('new-vencimento').value, valorVenda: parseFloat(document.getElementById('new-venda').value) || fin.preVendaDefault };
+        if(!d.cliente || !d.vencimento) return alert("Preencha Nome e Data!");
+        db.push(d); salvarNuvem(); fecharForm();
+    }
+
+    function registrarTransacao(tipo) {
+        const d = document.getElementById('trans-desc').value;
+        const v = parseFloat(document.getElementById('trans-valor').value);
+        if(!d || isNaN(v)) return;
+        fin.saldo = tipo === 'ENTRADA' ? fin.saldo + v : fin.saldo - v;
+        fin.historico.unshift({ tipo, desc: d, valor: v, data: new Date().toLocaleString('pt-BR') });
+        salvarNuvem(); document.getElementById('trans-desc').value = ''; document.getElementById('trans-valor').value = '';
+    }
+
+    function ajustarSaldo() { const v = parseFloat(document.getElementById('edit-saldo-input').value); if(!isNaN(v)) { fin.saldo = v; salvarNuvem(); document.getElementById('edit-saldo-input').value=''; } }
+    
+    function salvarConfigBase() { 
+        configs.siteName = document.getElementById('cfg-site-name').value; 
+        configs.pix = document.getElementById('cfg-pix').value; 
+        fin.preCusto = parseFloat(document.getElementById('cfg-custo').value) || 10; 
+        fin.preVendaDefault = parseFloat(document.getElementById('cfg-venda-default').value) || 35; 
+        salvarNuvem(); alert("Salvo!"); 
+    }
+
+    function renderConfigs() { 
+        document.getElementById('display-site-name').innerText = configs.siteName; 
+        document.getElementById('cfg-site-name').value = configs.siteName; 
+        document.getElementById('cfg-pix').value = configs.pix; 
+        document.getElementById('cfg-custo').value = fin.preCusto; 
+        document.getElementById('cfg-venda-default').value = fin.preVendaDefault; 
+    }
+
+    function editarCreditosRapido(s) { 
+        const q = prompt(`Estoque ${s}:`, s==='Unitv' ? fin.credUnitv : fin.credIptv); 
+        if(q!==null) { if(s==='Unitv') fin.credUnitv=parseInt(q); else fin.credIptv=parseInt(q); salvarNuvem(); } 
+    }
+
+    function salvarNuvem() {
+        if(currentUser) {
+            database.ref('users/' + currentUser.uid).set({ gestao: db, financeiro: fin, configs: configs });
+        }
+    }
+
+    function mandarZap(tel, n, d, v) { const msg = encodeURIComponent(`Olá ${n}! 👋\nSeu acesso ${d<=0?'venceu':'vence em '+d+' dias'}.\nValor: *R$ ${v}*\nPix: *${configs.pix}*`); window.open(`https://wa.me/${tel.replace(/\D/g,'')}?text=${msg}`); }
+    function copiarDados(u, s) { navigator.clipboard.writeText(`User: ${u}\nSenha: ${s}`); alert("Copiado!"); }
+    function expandir(el) { const d = el.querySelector('.detalhes'); d.style.display = d.style.display === 'none' ? 'block' : 'none'; }
+    function deletar(id) { if(confirm("Apagar usuário?")) { db = db.filter(u => u.id !== id); salvarNuvem(); } }
+    function renderFinanceiro() { document.getElementById('historico-financeiro').innerHTML = fin.historico.slice(0, 15).map(h => `<div class="history-item"><div><b>${h.desc}</b><br><small>${h.data}</small></div><div class="${h.tipo === 'ENTRADA' ? 'finance-up' : 'finance-down'}">${h.tipo === 'ENTRADA' ? '+' : '-'} R$ ${h.valor.toFixed(2)}</div></div>`).join(''); }
+    function limparHistorico() { if(confirm("Limpar financeiro?")) { fin.historico = []; salvarNuvem(); } }
+    function abrirNovoCadastro() { const f = document.getElementById('form-novo'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; document.getElementById('new-venda').value = fin.preVendaDefault; }
+    function fecharForm() { document.getElementById('form-novo').style.display = 'none'; document.querySelectorAll('#form-novo input').forEach(i => i.value = ''); }
+    function exportarBackupSistema() { const b = new Blob([JSON.stringify({db, fin, configs})], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `backup.json`; a.click(); }
+    function importarBackupSistema(e) { const r = new FileReader(); r.onload = function(x) { const d = JSON.parse(x.target.result); db = d.db; fin = d.fin; configs = d.configs; salvarNuvem(); alert("Restaurado!"); }; r.readAsText(e.target.files[0]); }
+</script>
+</body>
+</html>
